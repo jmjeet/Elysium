@@ -1,41 +1,164 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>My OTT</title>
+    <title>Elysium</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
     <style>
-        /* Extra styles for logged-in message */
-        .message-box {
-            max-width: 500px;
-            margin: 80px auto;
-            padding: 40px;
+        /* Quote Section */
+        .quote-section {
+            background: rgba(255,255,255,0.08);
+            padding: 22px 28px;
+            border-radius: 16px;
+            margin: 35px 0 25px 0;
+            border-left: 5px solid #fff;
+        }
+        .quote-text {
+            font-size: 21px;
+            font-style: italic;
+            line-height: 1.6;
+            margin: 0;
+        }
+        .quote-movie {
+            color: #aaa;
+            font-size: 15.5px;
+            margin-top: 10px;
+        }
+
+        /* Apple TV Style Surprise Me Button */
+        .surprise-btn {
+            padding: 14px 42px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.45);
+            border-radius: 999px;
+            color: white;
+            font-weight: 600;
+            font-size: 17px;
+            cursor: pointer;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+        }
+        .surprise-btn:hover {
+            background: white;
+            color: black;
+            transform: translateY(-3px);
+        }
+
+        /* Mood Tags */
+        .mood-tags {
+            margin: 25px 0 40px 0;
+        }
+        .mood-btn {
+            padding: 11px 24px;
+            margin: 6px 5px;
             background: rgba(255,255,255,0.1);
-            border-radius: 18px;
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 999px;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+        .mood-btn:hover {
+            background: rgba(255,255,255,0.28);
+        }
+        .mood-btn.active {
+            background: white;
+            color: black;
+            font-weight: 600;
+        }
+
+        /* Apple TV Style + Watchlist Button */
+        .watchlist-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 38px;
+            height: 38px;
+            background: rgba(0,0,0,0.75);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 25;
+            transition: all 0.3s;
+        }
+        .watchlist-btn:hover {
+            background: #4ade80;
+            color: black;
+            border-color: #4ade80;
+            transform: scale(1.12);
+        }
+
+        /* Logged-in Message with movieslist2.jpg background */
+        #loggedInMessage {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("{{ url_for('static', filename='images/movieslist2.jpg') }}") no-repeat center/cover;
+            display: none;
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #loggedInMessage::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            z-index: 1;
+        }
+
+        .message-box {
+            position: relative;
+            z-index: 2;
+            max-width: 520px;
+            padding: 50px 40px;
+            background: rgba(0,0,0,0.85);
+            border-radius: 20px;
             text-align: center;
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.7);
         }
         .message-box h2 {
+            color: #4ade80;
+            margin-bottom: 12px;
+            font-size: 28px;
+        }
+        .message-box p {
+            color: #ddd;
+            font-size: 17px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        .icon-big {
+            font-size: 68px;
             margin-bottom: 20px;
             color: #4ade80;
         }
-        .message-box p {
-            font-size: 18px;
-            margin-bottom: 30px;
-            color: #ddd;
-        }
         .back-btn {
             display: inline-block;
-            padding: 12px 28px;
+            padding: 14px 36px;
             background: white;
             color: black;
             text-decoration: none;
             border-radius: 999px;
             font-weight: 600;
             font-size: 16px;
+            transition: all 0.3s;
         }
         .back-btn:hover {
             background: #ddd;
+            transform: translateY(-3px);
         }
     </style>
 </head>
@@ -43,10 +166,10 @@
 
 <div class="container">
 
+    <!-- SIDEBAR -->
     <div class="sidebar collapsed" id="sidebar">
-
         <div class="sidebar-header" onclick="toggleSidebar()">
-            <span class="logo"> TV</span>
+            <span class="logo">E TV</span>
         </div>
 
         <div class="search-box">
@@ -61,42 +184,34 @@
                     <span class="text">Home</span>
                 </a>
             </li>
-
-            <!-- Login Link - Smart Behavior -->
             <li>
-                <a href="{% if user %}#{% else %}/login{% endif %}"
-                   onclick="{% if user %}showLoggedInMessage('login'){% endif %}">
+                <a href="#" onclick="showLoggedInMessage('login')">
                     <span class="icon"><i class="fa-solid fa-lock"></i></span>
                     <span class="text">Login</span>
                 </a>
             </li>
-
-            <!-- Signup Link - Smart Behavior -->
             <li>
-                <a href="{% if user %}#{% else %}/signup{% endif %}"
-                   onclick="{% if user %}showLoggedInMessage('signup'){% endif %}">
+                <a href="#" onclick="showLoggedInMessage('signup')">
                     <span class="icon"><i class="fa-solid fa-user-plus"></i></span>
                     <span class="text">Signup</span>
                 </a>
             </li>
-
             <li>
                 <a href="/admin">
                     <span class="icon"><i class="fa-solid fa-gear"></i></span>
                     <span class="text">Admin</span>
                 </a>
             </li>
-
             <li>
-                <a href="#">
-                    <span class="icon"><i class="fa-solid fa-book"></i></span>
-                    <span class="text">Library</span>
+                <a href="/watchlist">
+                    <span class="icon"><i class="fa-solid fa-bookmark"></i></span>
+                    <span class="text">Watchlist</span>
                 </a>
             </li>
         </ul>
-
     </div>
 
+    <!-- MAIN CONTENT -->
     <div class="main">
 
         <div class="user-box">
@@ -107,7 +222,7 @@
             {% endif %}
         </div>
 
-        <!-- SLIDER with Pause on Hover -->
+        <!-- ==================== SLIDESHOW AT TOP ==================== -->
         <div class="slider" id="slider">
             {% for movie in movies %}
             <div class="slide">
@@ -126,11 +241,36 @@
             <div class="dots" id="dots"></div>
         </div>
 
+        <!-- ==================== BELOW SLIDESHOW ==================== -->
+        {% if quote %}
+        <div class="quote-section">
+            <p class="quote-text">"{{ quote.quote }}"</p>
+            <p class="quote-movie">— {{ quote.movie }}</p>
+        </div>
+        {% endif %}
+
+        <div style="margin-bottom: 28px;">
+            <button onclick="surpriseMe()" class="surprise-btn">
+                🎲 Surprise Me
+            </button>
+        </div>
+
+        <div class="mood-tags">
+            <button onclick="filterMood('All')" class="mood-btn {% if not mood_filter %}active{% endif %}">All</button>
+            <button onclick="filterMood('Comedy')" class="mood-btn">Comedy</button>
+            <button onclick="filterMood('Sad')" class="mood-btn">Sad</button>
+            <button onclick="filterMood('Thriller')" class="mood-btn">Thriller</button>
+            <button onclick="filterMood('Action')" class="mood-btn">Action</button>
+            <button onclick="filterMood('Romance')" class="mood-btn">Romance</button>
+            <button onclick="filterMood('Inspirational')" class="mood-btn">Inspirational</button>
+        </div>
+
         <h2 class="section-title">Trending</h2>
 
+        <!-- Trending Cards with + Button -->
         <div class="cards">
             {% for movie in movies %}
-            <div class="card">
+            <div class="card" style="position: relative;">
                 <a href="/watch/{{ movie.video.split('/')[-1] }}">
                     <img src="{{ url_for('static', filename=movie.image) }}" alt="{{ movie.title }}">
 
@@ -140,48 +280,75 @@
                         </div>
                     </div>
                 </a>
+
+                <!-- Apple TV Style + Button -->
+                <button onclick="addToWatchlist({{ movie.id }}); event.stopImmediatePropagation();"
+                        class="watchlist-btn" title="Add to Watchlist">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
             </div>
             {% endfor %}
         </div>
 
-        <!-- Logged-in Message Container (Hidden by default) -->
-        <div id="loggedInMessage" class="message-box" style="display: none;">
-            <h2 id="messageTitle"></h2>
-            <p id="messageText"></p>
-            <a href="/home" class="back-btn">← Back to Home</a>
+        <!-- Already Logged In Message -->
+        <div id="loggedInMessage">
+            <div class="message-box">
+                <div class="icon-big">✅</div>
+                <h2>You are already logged in!</h2>
+                <p id="messageText">No need to login or sign up again.<br>Enjoy watching your favorite movies.</p>
+                <a href="/home" class="back-btn">← Back to Home</a>
+            </div>
         </div>
 
     </div>
 </div>
 
 <script>
+// ====================== SIDEBAR ======================
 function toggleSidebar() {
     document.getElementById("sidebar").classList.toggle("collapsed");
 }
 
-// Show message when already logged in and click Login/Signup
+// ====================== LOGGED IN MESSAGE ======================
 function showLoggedInMessage(type) {
     const messageBox = document.getElementById("loggedInMessage");
-    const title = document.getElementById("messageTitle");
     const text = document.getElementById("messageText");
 
     if (type === 'login') {
-        title.textContent = "You are already logged in!";
-        text.textContent = "No need to login again.";
+        text.innerHTML = "You are already logged in.<br>No need to login again.";
     } else {
-        title.textContent = "You are already logged in!";
-        text.textContent = "You don't need to sign up again.";
+        text.innerHTML = "You already have an account.<br>No need to sign up again.";
     }
 
-    // Hide main content and show message
-    document.querySelector(".slider").style.display = "none";
-    document.querySelector(".section-title").style.display = "none";
-    document.querySelector(".cards").style.display = "none";
-
-    messageBox.style.display = "block";
+    messageBox.style.display = "flex";
 }
 
-// Slider with Pause on Hover
+// ====================== MOOD FILTER ======================
+function filterMood(mood) {
+    if (mood === 'All') {
+        window.location.href = '/home';
+    } else {
+        window.location.href = '/mood/' + mood;
+    }
+}
+
+// ====================== SURPRISE ME ======================
+function surpriseMe() {
+    const currentUrl = window.location.href;
+    if (currentUrl.includes('/mood/')) {
+        const mood = currentUrl.split('/mood/')[1];
+        window.location.href = '/surprise/' + mood;
+    } else {
+        window.location.href = '/surprise';
+    }
+}
+
+// ====================== ADD TO WATCHLIST ======================
+function addToWatchlist(movieId) {
+    window.location.href = '/add_to_watchlist/' + movieId;
+}
+
+// ====================== SLIDER WITH PAUSE ON HOVER ======================
 let current = 0;
 const slides = document.querySelectorAll(".slide");
 const dotsContainer = document.getElementById("dots");
@@ -201,10 +368,10 @@ if (slides.length > 0) {
     function showSlide(index) {
         slides.forEach((slide, i) => {
             slide.style.display = "none";
-            dotsContainer.children[i].classList.remove("active");
+            if (dotsContainer.children[i]) dotsContainer.children[i].classList.remove("active");
         });
         slides[index].style.display = "block";
-        dotsContainer.children[index].classList.add("active");
+        if (dotsContainer.children[index]) dotsContainer.children[index].classList.add("active");
     }
 
     function nextSlide() {
@@ -236,7 +403,7 @@ if (slides.length > 0) {
     startAutoSlide();
 }
 
-// Search functionality
+// ====================== SEARCH FUNCTIONALITY ======================
 const moviesData = [
     {% for movie in movies %}
     {

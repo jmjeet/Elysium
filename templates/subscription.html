@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Choose Your Plan - My OTT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: black;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.85)),
+                        url("{{ url_for('static', filename='images/movieslist1.jpg') }}") center/cover no-repeat;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            padding: 40px 20px;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 52px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            letter-spacing: -1.5px;
+        }
+
+        .subtitle {
+            font-size: 22px;
+            color: #ccc;
+            max-width: 680px;
+            margin: 0 auto 50px;
+            line-height: 1.4;
+        }
+
+        .plans-container {
+            display: flex;
+            gap: 28px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .plan-card {
+            background: rgba(255,255,255,0.09);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 24px;
+            width: 290px;
+            padding: 36px 28px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .plan-card:hover {
+            transform: translateY(-15px);
+            border-color: #fff;
+            box-shadow: 0 30px 70px rgba(0,0,0,0.7);
+        }
+
+        .plan-card.popular {
+            border-color: #ff4d4d;
+            box-shadow: 0 0 0 4px rgba(255,77,77,0.25);
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: 18px;
+            right: -32px;
+            background: #ff4d4d;
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 6px 50px;
+            transform: rotate(45deg);
+            letter-spacing: 0.5px;
+        }
+
+        .quality {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .device {
+            font-size: 52px;
+            margin: 20px 0 16px;
+        }
+
+        .price {
+            font-size: 48px;
+            font-weight: 700;
+            margin: 12px 0 6px;
+        }
+
+        .price small {
+            font-size: 20px;
+            color: #aaa;
+            font-weight: 400;
+        }
+
+        .features {
+            text-align: left;
+            margin: 32px 0;
+            line-height: 1.85;
+            color: #ddd;
+            font-size: 15.5px;
+        }
+
+        .features li {
+            margin-bottom: 12px;
+            position: relative;
+            padding-left: 28px;
+        }
+
+        .features li::before {
+            content: "✓";
+            color: #4ade80;
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 999px;
+            font-size: 17.5px;
+            font-weight: 600;
+            margin-top: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: white;
+            color: black;
+        }
+
+        .btn-primary:hover {
+            background: #f0f0f0;
+            transform: scale(1.04);
+        }
+
+        .note {
+            margin-top: 70px;
+            font-size: 16px;
+            color: #999;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .note a {
+            color: #4ade80;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="hero">
+    <div class="content">
+        <h1>Choose the plan that's right for you</h1>
+        <p class="subtitle">Watch movies in stunning quality. Ad-free. Cancel anytime.</p>
+
+        <div class="plans-container">
+
+            <!-- 480p -->
+            <div class="plan-card">
+                <div class="quality">480p</div>
+                <div class="device">📱</div>
+                <div class="price">₹199 <small>/month</small></div>
+                <ul class="features">
+                    <li>Phone & Tablet</li>
+                    <li>Standard Definition</li>
+                    <li>Ad-free streaming</li>
+                    <li>1 device download</li>
+                </ul>
+                <button onclick="subscribe('basic')" class="btn btn-primary">Choose Plan</button>
+            </div>
+
+            <!-- 720p -->
+            <div class="plan-card">
+                <div class="quality">720p</div>
+                <div class="device">💻</div>
+                <div class="price">₹399 <small>/month</small></div>
+                <ul class="features">
+                    <li>Phone, Tablet & Laptop</li>
+                    <li>HD Quality</li>
+                    <li>Ad-free</li>
+                    <li>2 devices</li>
+                </ul>
+                <button onclick="subscribe('hd')" class="btn btn-primary">Choose Plan</button>
+            </div>
+
+            <!-- 1080p - Most Popular -->
+            <div class="plan-card popular">
+                <div class="popular-badge">MOST POPULAR</div>
+                <div class="quality">1080p</div>
+                <div class="device">📺</div>
+                <div class="price">₹499 <small>/month</small></div>
+                <ul class="features">
+                    <li>Full HD on all devices</li>
+                    <li>Sharp 1080p quality</li>
+                    <li>Ad-free + Offline</li>
+                    <li>Up to 4 devices</li>
+                </ul>
+                <button onclick="subscribe('full_hd')" class="btn btn-primary">Choose Plan</button>
+            </div>
+
+            <!-- 4K -->
+            <div class="plan-card">
+                <div class="quality">4K Dolby Vision</div>
+                <div class="device">🎥</div>
+                <div class="price">₹599 <small>/month</small></div>
+                <ul class="features">
+                    <li>Ultra HD + Dolby Vision</li>
+                    <li>Premium TV experience</li>
+                    <li>Unlimited downloads</li>
+                    <li>Up to 6 devices</li>
+                </ul>
+                <button onclick="subscribe('premium')" class="btn btn-primary">Choose Plan</button>
+            </div>
+
+        </div>
+
+        <div class="note">
+            Already a subscriber? <a href="/login">Login here</a> to start watching instantly.
+        </div>
+    </div>
+</div>
+
+<script>
+function subscribe(plan) {
+    if (confirm(`Subscribe to ${plan.toUpperCase()} plan?\n\n(This is demo mode - no real payment)`)) {
+        window.location.href = `/subscribe/${plan}`;
+    }
+}
+</script>
+
+</body>
+</html>

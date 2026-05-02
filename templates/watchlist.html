@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Watchlist - My OTT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        .watchlist-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .page-title {
+            font-size: 36px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .cards {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            width: 260px;
+            height: 150px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .card:hover img {
+            transform: scale(1.08);
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.7));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card:hover .overlay {
+            opacity: 1;
+        }
+
+        .play-btn {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.25);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(255,255,255,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .card:hover .play-btn {
+            transform: scale(1.1);
+            background: rgba(255,255,255,0.35);
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 36px;
+            height: 36px;
+            background: rgba(220, 20, 20, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 30;
+            transition: all 0.3s;
+        }
+
+        .remove-btn:hover {
+            background: #ff3333;
+            transform: scale(1.15);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 120px 40px;
+            color: #777;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            margin-top: 60px;
+        }
+
+        .empty-state i {
+            font-size: 80px;
+            margin-bottom: 20px;
+            opacity: 0.6;
+        }
+
+        .empty-state a {
+            margin-top: 30px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Sidebar -->
+    <div class="sidebar collapsed" id="sidebar">
+        <div class="sidebar-header" onclick="toggleSidebar()">
+            <span class="logo"> TV</span>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search in watchlist...">
+            <div id="suggestions"></div>
+        </div>
+
+        <ul>
+            <li>
+                <a href="/home">
+                    <span class="icon"><i class="fa-solid fa-house"></i></span>
+                    <span class="text">Home</span>
+                </a>
+            </li>
+            <li>
+                <a href="/admin">
+                    <span class="icon"><i class="fa-solid fa-gear"></i></span>
+                    <span class="text">Admin</span>
+                </a>
+            </li>
+            <li class="active">
+                <a href="/watchlist">
+                    <span class="icon"><i class="fa-solid fa-bookmark"></i></span>
+                    <span class="text">Watchlist</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+
+        <div class="user-box">
+            {% if user %}
+                Hi {{ user }} 👋 | <a href="/logout">Logout</a>
+            {% else %}
+                <a href="/login">Login</a>
+            {% endif %}
+        </div>
+
+        <div class="watchlist-container">
+
+            <div class="page-header">
+                <h1 class="page-title">My Watchlist</h1>
+                <a href="/home" class="play" style="padding: 10px 24px; font-size: 15px;">Browse More Movies</a>
+            </div>
+
+            {% if movies and movies|length > 0 %}
+                <div class="cards">
+                    {% for movie in movies %}
+                    <div class="card">
+                        <a href="/watch/{{ movie.video.split('/')[-1] }}">
+                            <img src="{{ url_for('static', filename=movie.image) }}" alt="{{ movie.title }}">
+                            <div class="overlay">
+                                <div class="play-btn">
+                                    <i class="fa-solid fa-play"></i>
+                                </div>
+                            </div>
+                        </a>
+
+                        <!-- Remove Button -->
+                        <button onclick="removeFromWatchlist({{ movie.id }})"
+                                class="remove-btn" title="Remove from Watchlist">
+                            ✕
+                        </button>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fa-solid fa-bookmark"></i>
+                    <h2>Your Watchlist is Empty</h2>
+                    <p style="margin: 15px 0 30px;">You haven't added any movies yet.<br>Add movies using the + button on the homepage.</p>
+                    <a href="/home" class="play">Go to Home</a>
+                </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+// Sidebar Toggle
+function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("collapsed");
+}
+
+// Remove from Watchlist
+function removeFromWatchlist(movieId) {
+    if (confirm("Are you sure you want to remove this movie from your Watchlist?")) {
+        window.location.href = "/remove_from_watchlist/" + movieId;
+    }
+}
+
+// Optional: Simple search in watchlist (you can enhance later)
+const searchInput = document.getElementById("searchInput");
+if (searchInput) {
+    searchInput.addEventListener("input", function() {
+        const term = this.value.toLowerCase().trim();
+        const cards = document.querySelectorAll('.card');
+
+        cards.forEach(card => {
+            const title = card.querySelector('img').getAttribute('alt').toLowerCase();
+            if (title.includes(term)) {
+                card.style.display = "block";
+            } else {
+                card.style.display = "none";
+            }
+        });
+    });
+}
+</script>
+
+</body>
+</html>
