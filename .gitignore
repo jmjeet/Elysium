@@ -14,8 +14,7 @@ ENV/
 # Flask / MySQL stuff
 instance/
 *.db
-static/videos/
-static/images/
+
 
 # Logs
 *.log
